@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import { services } from '../data/services';
+import { site } from '../data/site';
+import { ArrowRight, Mail, Clock, MessageSquare, FileText, BookOpen } from '@lucide/astro';
+
+const next = [
+  { icon: MessageSquare, title: 'We reply within one business day', body: 'An engineer reads your brief and suggests a time for a 30-minute call.' },
+  { icon: Clock, title: 'A 30-minute call', body: 'We walk through what your team does by hand, and where an agent could take over.' },
+  { icon: FileText, title: 'A scoped proposal in 48 hours', body: 'If there’s a fit: fixed scope, fixed price, clear outcome. No obligation.' },
+];
+---
+<Base title="Contact" description="Tell us what your team does by hand. Book a 30-minute strategy call with a Corgents engineer.">
+  <section class="contact">
+    <div class="glow-top" aria-hidden="true"></div>
+    <div class="wrap contact-grid">
+      <div class="contact-copy">
+        <span class="eyebrow reveal">Contact</span>
+        <h1 class="h1 reveal" style="--d:.05s">Let’s find the work your agent should do first.</h1>
+        <p class="lede reveal" style="--d:.1s">Tell us a little about your business. You’ll talk to an engineer, not a sales team.</p>
+        <ol class="next reveal" style="--d:.15s">
+          {next.map((n) => (
+            <li><span class="icon-tile"><n.icon /></span><div><h2>{n.title}</h2><p class="muted">{n.body}</p></div></li>
+          ))}
+        </ol>
+        <div class="alt reveal" style="--d:.2s">
+          <a href={`mailto:${site.email}`} class="alt-link"><Mail />{site.email}</a>
+          <a href="/docs" class="alt-link"><BookOpen />Developer? Start with the docs</a>
+        </div>
+      </div>
+
+      <form class="brief card reveal" id="brief" style="--d:.1s" novalidate>
+        <h2 class="h3">Project brief</h2>
+        <div class="row">
+          <label>Name<input name="name" required autocomplete="name" /></label>
+          <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+        </div>
+        <div class="row">
+          <label>Company<input name="company" autocomplete="organization" /></label>
+          <label>Interested in
+            <select name="service">
+              <option value="">Not sure yet</option>
+              {services.map((s) => <option value={s.id}>{s.name}</option>)}
+              <option value="platform">Using the Corgents platform</option>
+            </select>
+          </label>
+        </div>
+        <label>What should the agent do?
+          <textarea name="goal" rows="5" required placeholder="e.g. Our support team spends hours issuing refunds and updating orders across Shopify and our admin panel."></textarea>
+        </label>
+        <div class="row">
+          <label>Timeline
+            <select name="timeline">
+              <option>Exploring</option>
+              <option>This quarter</option>
+              <option>Next quarter</option>
+              <option>As soon as possible</option>
+            </select>
+          </label>
+          <label><span>Your stack <span class="faint">(optional)</span></span><input name="stack" placeholder="Node, Postgres, Shopify…" /></label>
+        </div>
+        <p class="form-error" id="brief-error" role="alert" hidden>Please add your name, a valid email and what the agent should do.</p>
+        <button class="btn btn-primary btn-lg" type="submit">Send brief <ArrowRight class="arrow" /></button>
+        <p class="faint fine">This opens your email app with the brief filled in, addressed to {site.email}.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { position: relative; isolation: isolate; overflow: hidden; padding: calc(var(--nav-h) + clamp(48px, 7vw, 88px)) 0 clamp(80px, 10vw, 128px); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(40px, 6vw, 88px); align-items: start; }
+  .contact-copy { display: grid; gap: 22px; }
+  .next { list-style: none; padding: 0; display: grid; gap: 20px; margin-top: 16px; }
+  .next li { display: flex; gap: 16px; }
+  .next h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 2px; }
+  .next .muted { font-size: 15px; }
+  .alt { display: grid; gap: 10px; margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .alt-link { display: inline-flex; gap: 10px; align-items: center; color: var(--text-2); font-size: 15px; transition: color 0.2s; }
+  .alt-link:hover { color: var(--text); }
+  .alt-link :global(svg) { width: 16px; height: 16px; }
+
+  .brief { display: grid; gap: 18px; padding: clamp(24px, 3vw, 36px); background: linear-gradient(180deg, var(--surface-2), var(--surface)); box-shadow: 0 40px 100px -40px rgb(90 70 255 / 0.35); }
+  .brief .h3 { margin-bottom: 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: grid; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--text-2); }
+  input, select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 10px; font-size: 15px; font-weight: 400;
+    background: var(--bg); border: 1px solid var(--line-2); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input, select { height: 44px; }
+  textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+  input::placeholder, textarea::placeholder { color: var(--text-3); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(157 140 255 / 0.18); }
+  [aria-invalid='true'] { border-color: var(--red); }
+  .form-error { color: var(--red); font-size: 14px; }
+  .brief .btn { justify-self: start; margin-top: 4px; }
+  .fine { font-size: 13px; }
+  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { site } from '../data/site';
+
+  const form = document.getElementById('brief') as HTMLFormElement | null;
+  const error = document.getElementById('brief-error');
+
+  if (form) {
+    // Preselect a service from ?service=<id> (links on /services use this).
+    const pre = new URLSearchParams(location.search).get('service');
+    const select = form.elements.namedItem('service') as HTMLSelectElement;
+    if (pre && [...select.options].some((o) => o.value === pre)) select.value = pre;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const get = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+      const required = ['name', 'email', 'goal'];
+      let ok = true;
+      for (const n of required) {
+        const el = form.elements.namedItem(n) as HTMLInputElement;
+        const valid = el.value.trim() !== '' && el.checkValidity();
+        el.setAttribute('aria-invalid', String(!valid));
+        if (!valid) ok = false;
+      }
+      if (error) error.hidden = ok;
+      if (!ok) return;
+
+      const service = select.selectedOptions[0]?.text ?? 'Not sure yet';
+      const subject = `Project brief: ${get('company') || get('name')}`;
+      const body = [
+        `Name: ${get('name')}`,
+        `Email: ${get('email')}`,
+        `Company: ${get('company') || '-'}`,
+        `Interested in: ${service}`,
+        `Timeline: ${get('timeline')}`,
+        `Stack: ${get('stack') || '-'}`,
+        '',
+        'What the agent should do:',
+        get('goal'),
+      ].join('\n');
+      location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>
