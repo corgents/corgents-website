@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { services } from '../data/services';
+import { ArrowRight, Check, Target, Users, FileCode, ShieldCheck, Gauge, Handshake } from '@lucide/astro';
+
+const principles = [
+  { icon: FileCode, title: 'Code over slides', body: 'Every engagement produces working software. Even the two-week sprint ends with a prototype on your data.' },
+  { icon: Target, title: 'Fixed scope, fixed price', body: 'You know what you get and what it costs before we start. Changes are scoped in writing, not discovered on the invoice.' },
+  { icon: Users, title: 'Engineers, not account managers', body: 'The people on your first call are the people writing your code. They also build the platform it runs on.' },
+  { icon: ShieldCheck, title: 'Security review ready', body: 'Credentials stay on your servers by design, every action is logged, and destructive actions require confirmation.' },
+  { icon: Gauge, title: 'Measured, not vibes', body: 'We write evaluations from real conversations before launch, and track them after, so “is it working?” has an answer.' },
+  { icon: Handshake, title: 'No lock-in', body: 'Your code lives in your repo, your model keys are yours, and you can switch LLM provider without a rewrite.' },
+];
+
+const faqs = [
+  { q: 'How much does an engagement cost?', a: 'Each engagement is fixed-price, quoted after a 30-minute call once we understand the scope. The two-week sprint is the smallest commitment.' },
+  { q: 'Can we start with a build and skip the sprint?', a: 'Yes, if you already know the use case and have access to the systems involved. We’ll confirm on the call; if there are open questions, the sprint is the cheaper way to answer them.' },
+  { q: 'What do you need from our team?', a: 'A product or ops owner for an hour or two each week, an engineer who can review pull requests, and access to a staging environment. We do the rest.' },
+  { q: 'Do you work with our in-house engineers?', a: 'That’s the best setup. We pair with your team, work in your repository through normal pull requests, and leave them able to own and extend the agent.' },
+  { q: 'What if the agent gets something wrong?', a: 'Actions that delete data or spend money require the user’s confirmation. Every action is logged with its inputs and result, and users can stop a reply mid-stream, which halts further actions.' },
+];
+---
+<Base title="Services" description="AI Opportunity Sprints, product agent builds, workflow automation, knowledge systems and ongoing agent operations, delivered by the team behind the Corgents platform.">
+
+  <section class="page-hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="glow-top" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow reveal">Services</span>
+      <h1 class="h1 reveal" style="--d:.05s">We build the agents.<br /><span class="serif muted">You keep the advantage.</span></h1>
+      <p class="lede reveal" style="--d:.1s">Five engagements, from a two-week sprint to ongoing operations. Each one has a fixed scope, a clear outcome and ships working code into your repository.</p>
+      <div class="hero-ctas reveal" style="--d:.15s">
+        <a href="/contact" class="btn btn-primary btn-lg">Book a strategy call <ArrowRight class="arrow" /></a>
+        <a href="#sprint" class="btn btn-ghost btn-lg">Start with the sprint</a>
+      </div>
+      <nav class="jump reveal" style="--d:.2s" aria-label="Services on this page">
+        {services.map((s) => <a href={`#${s.id}`}><ServiceIcon name={s.icon} />{s.name}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap svc-list">
+      {services.map((s, i) => (
+        <article id={s.id} class:list={['svc-block reveal', { 'beam': s.id === 'agent-build' }]}>
+          <div class="svc-meta">
+            <span class="svc-index mono">0{i + 1}</span>
+            <span class="icon-tile"><ServiceIcon name={s.icon} /></span>
+            <h2 class="h3 svc-title">{s.name}</h2>
+            <span class="chip">{s.duration}</span>
+            {s.id === 'agent-build' && <span class="chip popular">Flagship</span>}
+          </div>
+          <div class="svc-main">
+            <p class="svc-summary">{s.summary}</p>
+            <dl class="svc-facts">
+              <div><dt>Outcome</dt><dd>{s.outcome}</dd></div>
+              <div><dt>Best for</dt><dd>{s.forWho}</dd></div>
+            </dl>
+          </div>
+          <div class="svc-deliv">
+            <h3>What you get</h3>
+            <ul class="ticks">{s.deliverables.map((d) => <li><Check />{d}</li>)}</ul>
+            <a href={`/contact?service=${s.id}`} class="link-arrow">Discuss {s.name} <ArrowRight /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section bg-1">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div class="reveal">
+          <span class="eyebrow">How we engage</span>
+          <h2 class="h2" style="margin-top:18px">Six promises we put in every proposal.</h2>
+        </div>
+        <p class="lede reveal" style="--d:.1s">The difference between an AI pilot and an AI product is mostly discipline. This is ours.</p>
+      </div>
+      <div class="principles">
+        {principles.map((p, i) => (
+          <div class="card spotlight principle reveal" style={`--d:${(i % 3) * 0.08}s`}>
+            <span class="icon-tile"><p.icon /></span>
+            <h3 class="h3">{p.title}</h3>
+            <p class="muted">{p.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap platform-note">
+      <div class="reveal">
+        <span class="eyebrow">Our unfair advantage</span>
+        <h2 class="h2" style="margin-top:18px">We don’t start from zero. We start from <span class="serif">Corgents</span>.</h2>
+      </div>
+      <div class="reveal" style="--d:.1s">
+        <p class="lede">Most agencies spend the first months of your budget rebuilding the same plumbing: the agent loop, tool calling, auth, a chat widget, logging. We built that once, as a product, and keep improving it.</p>
+        <p class="lede" style="margin-top:16px">So your budget goes into the part that’s unique to you: the actions, the knowledge and the judgement about what the agent should and shouldn’t do.</p>
+        <a href="/product" class="link-arrow" style="margin-top:22px">See the platform <ArrowRight /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-1">
+    <div class="wrap faq-wrap">
+      <div class="reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="h2" style="margin-top:18px">Before you book.</h2>
+      </div>
+      <div class="reveal" style="--d:.1s"><FAQ items={faqs} /></div>
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .page-hero { position: relative; isolation: isolate; overflow: hidden; padding: calc(var(--nav-h) + clamp(56px, 8vw, 96px)) 0 clamp(48px, 6vw, 72px); }
+  .page-hero .wrap { display: grid; gap: 24px; justify-items: start; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .jump a { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--text-2); background: rgb(255 255 255 / 0.02); transition: color 0.2s, border-color 0.2s; }
+  .jump a:hover { color: var(--text); border-color: var(--line-3); }
+  .jump :global(svg) { width: 15px; height: 15px; }
+
+  .svc-list { display: grid; gap: 16px; }
+  .svc-block { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 40px; padding: 36px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); scroll-margin-top: calc(var(--nav-h) + 24px); }
+  .svc-block:target { border-color: rgb(157 140 255 / 0.5); }
+  .svc-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .svc-index { font-size: 12px; color: var(--text-3); }
+  .svc-title { font-size: 24px; }
+  .popular { border-color: rgb(157 140 255 / 0.4); color: #c9bfff; }
+  .svc-summary { font-size: 18px; line-height: 1.55; color: var(--text); letter-spacing: -0.01em; }
+  .svc-facts { display: grid; gap: 18px; margin-top: 24px; }
+  dt { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 4px; }
+  dd { margin: 0; color: var(--text-2); font-size: 15px; }
+  .svc-deliv { display: grid; gap: 16px; align-content: start; padding-left: 40px; border-left: 1px solid var(--line); }
+  .svc-deliv h3 { font-size: 13px; font-weight: 500; color: var(--text-3); }
+  .svc-deliv .link-arrow { margin-top: 8px; font-size: 14px; }
+
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .principle { display: grid; gap: 12px; align-content: start; }
+  .principle .icon-tile { margin-bottom: 8px; }
+  .principle .muted { font-size: 15px; }
+
+  .platform-note, .faq-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .faq-wrap { grid-template-columns: 1fr 1.6fr; }
+
+  @media (max-width: 1020px) {
+    .svc-block { grid-template-columns: 1fr 1fr; }
+    .svc-meta { grid-column: span 2; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  }
+  @media (max-width: 860px) {
+    .principles { grid-template-columns: 1fr 1fr; }
+    .platform-note, .faq-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .svc-block { grid-template-columns: 1fr; padding: 26px; gap: 26px; }
+    .svc-meta { grid-column: auto; }
+    .svc-deliv { padding-left: 0; border-left: 0; padding-top: 24px; border-top: 1px solid var(--line); }
+    .principles { grid-template-columns: 1fr; }
+  }
+</style>

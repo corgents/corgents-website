@@ -1,0 +1,24 @@
+---
+import { Plus } from '@lucide/astro';
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((f) => (
+    <details>
+      <summary><span>{f.q}</span><Plus /></summary>
+      <p set:html={f.a} />
+    </details>
+  ))}
+</div>
+<style>
+  .faq { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex-shrink: 0; width: 18px; height: 18px; color: var(--text-3); transition: transform 0.3s var(--ease), color 0.2s; }
+  summary:hover :global(svg) { color: var(--text); }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  p { padding: 0 48px 24px 0; color: var(--text-2); font-size: 15.5px; line-height: 1.65; max-width: 760px; }
+  p :global(a) { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-3); }
+</style>

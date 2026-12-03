@@ -1,0 +1,358 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeBox from '../components/CodeBox.astro';
+import TrustSplit from '../components/TrustSplit.astro';
+import CTA from '../components/CTA.astro';
+import { site } from '../data/site';
+import {
+  ArrowRight, Check, MessageSquare, Server, Cloud, Sparkles, KeyRound, Wrench, BookOpen,
+  Square, ScrollText, Plug, Bot, RefreshCw, Lock, ShieldCheck, ListChecks, FileKey,
+} from '@lucide/astro';
+
+const quickstart = `
+npm install @corgents/core
+npm install -D corgents
+
+npx corgents init       # scaffold corgents/
+npx corgents generate   # routes → actions
+
+CORGENTS_API_KEY=sk_... node server.js`;
+
+const actionCode = `
+corgents.action('get_order_status', {
+  description: "Get the status of one of the user's orders.",
+  params: {
+    orderId: { type: 'string', required: true, description: 'e.g. "ord_123"' },
+  },
+  handler: async ({ orderId }, context) => {
+    const user = await verifyToken(context.client.accessToken); // your auth check
+    return Orders.statusFor(user.id, orderId);                   // any JSON
+  },
+});`;
+
+const generateCode = `
+$ npx corgents generate
+✓ Found 12 routes in 4 files
+✓ Wrote corgents/actions.json
+
+$ npx corgents export --format mcp
+✓ Wrote mcp.json`;
+
+const mappingCode = `
+const corgents = new Corgents({
+  clientContext: {
+    localStorageKeys: ['accessToken'],
+    mapping: {
+      accessToken: { target: 'header', name: 'Authorization', format: 'Bearer %s' },
+    },
+  },
+});
+corgents.loadActions(path.join(__dirname, 'actions.json'));`;
+
+const knowledgeCode = `
+corgents/knowledge/
+├── refunds.md
+└── shipping.md
+
+$ npx corgents knowledge push
+✓ Pushed 2 knowledge files (1 added, 1 updated)`;
+
+const turn = [
+  ['Widget', 'The user sends a message. The widget includes their token, and posts both to your server.'],
+  ['Your server', 'The SDK caches the token for this chat, and forwards the message with the key name only.'],
+  ['Cloud', 'The agent loop sends the conversation to your LLM, with your actions as tools.'],
+  ['LLM', 'The model decides to call an action, e.g. cancel_order { orderId: "ord_2" }.'],
+  ['Cloud', 'Corgents asks your server to run the action, by chat id. No token is sent.'],
+  ['Your server', 'The SDK looks up the token and runs your handler as that user. The result goes back.'],
+  ['Cloud', 'The model writes the answer, and the reply streams back through your server to the widget.'],
+];
+
+const extras = [
+  { icon: MessageSquare, title: 'Embeddable widget', body: 'One script tag, served through your own server, so your API key never reaches the browser.' },
+  { icon: Square, title: 'Stop any time', body: 'Users can stop a reply mid-stream. The agent halts before its next step, so no further actions run.' },
+  { icon: ScrollText, title: 'Execution log', body: 'Every action call is recorded in the dashboard with its input, result and duration.' },
+  { icon: Plug, title: 'MCP export', body: 'Export the same actions as an MCP tool manifest with corgents export --format mcp.' },
+  { icon: Bot, title: 'Coding-agent skill', body: 'corgents skill teaches Claude Code, Codex and Cursor to write Corgents actions in your codebase.' },
+  { icon: RefreshCw, title: 'Live model lists', body: 'Each provider’s model list loads live, so new models appear without an SDK update.' },
+];
+
+const providers = [
+  ['OpenAI', 'API key'], ['Anthropic', 'API key'], ['Google Gemini', 'API key'], ['Mistral', 'API key'],
+  ['Groq', 'API key'], ['DeepSeek', 'API key'], ['Together', 'API key'], ['OpenRouter', 'API key'],
+  ['Ollama', 'Local'], ['LM Studio', 'Local'], ['Custom', 'Any OpenAI-compatible endpoint'],
+];
+
+const rules = [
+  { icon: Lock, title: 'Secrets stay home', body: 'Client-context values are cached on your server per chat session. The cloud receives key names only.' },
+  { icon: ListChecks, title: 'Allowlist only', body: 'Headers and query params reach your routes only if mapped or allowlisted. Cookie, Host, Proxy-* and Sec-* never do.' },
+  { icon: ShieldCheck, title: 'Inputs checked', body: 'Every action call is validated against its parameter schema before it reaches your server.' },
+  { icon: FileKey, title: 'Keys encrypted', body: 'Your LLM API keys are encrypted at rest with AES-256-GCM and never sent back to the browser.' },
+];
+---
+<Base title="Product" description="Corgents is the agent platform for apps that already work: actions from your own backend code, a knowledge base, a chat widget, and any LLM. Your users' credentials never leave your server.">
+
+  <!-- HERO -->
+  <section class="p-hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="glow-top" aria-hidden="true"></div>
+    <div class="wrap p-hero-grid">
+      <div class="p-hero-copy">
+        <span class="chip reveal"><span class="dot"></span>Early access · v0.1</span>
+        <h1 class="h1 reveal" style="--d:.05s">The agent platform for apps that <span class="serif">already work</span>.</h1>
+        <p class="lede reveal" style="--d:.1s">Add an AI agent to your app that can actually do things. It calls your backend code as tools, answers from your docs, runs on any model, and your users’ credentials never leave your server.</p>
+        <div class="ctas reveal" style="--d:.15s">
+          <a href="/docs/quickstart" class="btn btn-primary btn-lg">Start building <ArrowRight class="arrow" /></a>
+          <a href={site.appUrl} class="btn btn-ghost btn-lg">Open dashboard</a>
+        </div>
+        <p class="faint small reveal" style="--d:.2s">Rather have it built for you? <a href="/services" class="link-arrow">See our services <ArrowRight /></a></p>
+      </div>
+      <div class="reveal" style="--d:.15s"><CodeBox code={quickstart} lang="bash" title="terminal" /></div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section" id="how-it-works">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="eyebrow">How it works</span>
+        <h2 class="h2">The agent thinks in our cloud.<br />It acts on your server.</h2>
+        <p class="lede">The widget only ever talks to your server. Your server talks to Corgents Cloud. Tokens stay where they started.</p>
+      </div>
+
+      <div class="arch reveal" role="img" aria-label="Architecture: the chat widget in the browser talks to your server running @corgents/core, which holds the session cache and your actions. Your server exchanges chat (with key names only) and action calls with Corgents Cloud, which runs the agent loop and knowledge base and calls your LLM provider.">
+        <div class="node">
+          <span class="node-label">End user’s browser</span>
+          <div class="node-box"><span class="icon-tile"><MessageSquare /></span><strong>Chat widget</strong></div>
+        </div>
+        <div class="link"><span class="beam-line"></span><span class="link-text">chat + token<br />streamed reply</span></div>
+        <div class="node node-home">
+          <span class="node-label">Your server</span>
+          <div class="node-box"><span class="icon-tile"><Server /></span><strong>@corgents/core</strong></div>
+          <div class="node-sub"><KeyRound /> Session cache: user’s token</div>
+          <div class="node-sub"><Wrench /> Your actions, services, database</div>
+        </div>
+        <div class="link"><span class="beam-line"></span><span class="link-text">key names only<br />action calls</span></div>
+        <div class="node">
+          <span class="node-label">Corgents Cloud</span>
+          <div class="node-box"><span class="icon-tile"><Cloud /></span><strong>Agent loop</strong></div>
+          <div class="node-sub"><BookOpen /> Knowledge base</div>
+        </div>
+        <div class="link"><span class="beam-line"></span><span class="link-text">your API key</span></div>
+        <div class="node">
+          <span class="node-label">Your LLM provider</span>
+          <div class="node-box"><span class="icon-tile"><Sparkles /></span><strong>Any model</strong></div>
+        </div>
+      </div>
+
+      <ol class="turn reveal">
+        {turn.map(([who, what], i) => (
+          <li class:list={[{ home: who === 'Your server' }]}>
+            <span class="turn-n mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="turn-who">{who}</span>
+            <span class="turn-what">{what}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section bg-1">
+    <div class="wrap features">
+      <div class="feature">
+        <div class="feature-copy reveal">
+          <span class="eyebrow">Actions</span>
+          <h2 class="h2">Typed tools your agent can call.</h2>
+          <p class="lede">Give each action a description and parameters for the model, and a handler that runs on your server. Whatever you return goes back to the agent.</p>
+          <ul class="ticks">
+            <li><Check />Act as the signed-in user via <code>context.client</code></li>
+            <li><Check />Reuse your service layer, with the same validation and permission checks as your UI</li>
+            <li><Check />Or skip the handler and proxy to an existing route by <code>method</code> and <code>path</code></li>
+          </ul>
+          <a href="/docs/actions" class="link-arrow">Actions guide <ArrowRight /></a>
+        </div>
+        <div class="reveal" style="--d:.1s"><CodeBox code={actionCode} title="corgents/actions/orders.js" /></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-copy reveal">
+          <span class="eyebrow">From your routes</span>
+          <h2 class="h2">Use the API you already have.</h2>
+          <p class="lede"><code>corgents generate</code> reads your code and turns each route into an action, with its path, query and body parameters. Your auth middleware keeps working: the user’s token is forwarded as a header.</p>
+          <ul class="ticks">
+            <li><Check />Reads Express (routers across files), Fastify, NestJS and OpenAPI specs</li>
+            <li><Check />Rewrite descriptions for the model; your edits survive the next run</li>
+            <li><Check />Export the same actions as an MCP tool manifest</li>
+          </ul>
+          <a href="/docs/actions#generate-them-from-your-routes" class="link-arrow">Generating actions <ArrowRight /></a>
+        </div>
+        <div class="stack reveal" style="--d:.1s">
+          <CodeBox code={generateCode} lang="bash" title="terminal" />
+          <CodeBox code={mappingCode} title="corgents/index.js" />
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy reveal">
+          <span class="eyebrow">Knowledge base</span>
+          <h2 class="h2">Answers from your own docs.</h2>
+          <p class="lede">Keep policies, FAQs and product docs as Markdown next to your code, or add them in the dashboard. The agent searches them only when a question needs it.</p>
+          <ul class="ticks">
+            <li><Check />Versioned and reviewed like the rest of your code</li>
+            <li><Check />Push mirrors the folder; run it in CI after each deploy</li>
+            <li><Check />Your actions are indexed too, so the agent can explain what it can do</li>
+          </ul>
+          <a href="/docs/knowledge" class="link-arrow">Knowledge guide <ArrowRight /></a>
+        </div>
+        <div class="reveal" style="--d:.1s"><CodeBox code={knowledgeCode} lang="bash" title="terminal" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXTRAS -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Also included</span>
+        <h2 class="h2">The parts you’d otherwise build yourself.</h2>
+      </div>
+      <div class="extras">
+        {extras.map((e, i) => (
+          <div class="card spotlight extra reveal" style={`--d:${(i % 3) * 0.08}s`}>
+            <span class="icon-tile"><e.icon /></span>
+            <h3 class="h3">{e.title}</h3>
+            <p class="muted">{e.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section class="section bg-1" id="models">
+    <div class="wrap models">
+      <div class="reveal">
+        <span class="eyebrow">Bring your own model</span>
+        <h2 class="h2" style="margin-top:18px">Any provider. Your keys. Your bill.</h2>
+        <p class="lede" style="margin-top:18px">Pick a provider in the dashboard and paste your key. You’re billed by the provider directly, and you can switch models without touching code.</p>
+      </div>
+      <ul class="providers reveal" style="--d:.1s">
+        {providers.map(([name, note]) => <li><strong>{name}</strong><span>{note}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="section" id="security">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div class="reveal">
+          <span class="eyebrow">Security</span>
+          <h2 class="h2" style="margin-top:18px">Designed to pass your security review.</h2>
+        </div>
+        <p class="lede reveal" style="--d:.1s">The cloud never holds what it doesn’t need. Read the full model, including current limitations, in the <a href="/docs/security" class="link-arrow">security docs <ArrowRight /></a></p>
+      </div>
+      <div class="reveal"><TrustSplit /></div>
+      <div class="rules">
+        {rules.map((r, i) => (
+          <div class="rule reveal" style={`--d:${i * 0.06}s`}>
+            <r.icon />
+            <h3>{r.title}</h3>
+            <p class="muted">{r.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTA
+    title="Build it yourself, or have us build it."
+    body="The docs take you from install to a working agent. Or bring us the use case and we’ll ship it into your product."
+    primary={{ label: 'Read the quickstart', href: '/docs/quickstart' }}
+    secondary={{ label: 'Talk to our team', href: '/contact' }}
+  />
+</Base>
+
+<style>
+  .p-hero { position: relative; isolation: isolate; overflow: hidden; padding: calc(var(--nav-h) + clamp(56px, 8vw, 96px)) 0 clamp(64px, 8vw, 104px); }
+  .p-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
+  .p-hero-copy { display: grid; gap: 22px; justify-items: start; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .small { font-size: 14px; }
+  .small .link-arrow { font-size: 14px; }
+
+  /* architecture */
+  .arch { display: grid; grid-template-columns: 1fr 120px 1.15fr 120px 1fr 100px 0.9fr; align-items: center; padding: 40px 32px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); }
+  .node { display: grid; gap: 8px; }
+  .node-label { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .node-box { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface-2); }
+  .node-box strong { font-weight: 500; font-size: 14.5px; }
+  .node-home .node-box { border-color: rgb(157 140 255 / 0.45); background: linear-gradient(180deg, rgb(157 140 255 / 0.1), var(--surface-2)); }
+  .node-sub { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px dashed var(--line-2); border-radius: 10px; font-size: 13px; color: var(--text-2); }
+  .node-sub :global(svg) { width: 14px; height: 14px; color: var(--text-3); flex-shrink: 0; }
+  .node-home .node-sub :global(svg) { color: var(--accent); }
+  .link { position: relative; display: grid; justify-items: center; gap: 10px; padding-inline: 8px; }
+  .beam-line { position: relative; width: 100%; height: 1px; background: var(--line-3); overflow: hidden; }
+  .beam-line::after { content: ''; position: absolute; top: 0; left: -40%; width: 40%; height: 1px; background: linear-gradient(90deg, transparent, #2fa4ff, #c044ff, #ff8a3d, transparent); animation: travel 2.6s var(--ease) infinite; }
+  .link:nth-of-type(4) .beam-line::after { animation-delay: 0.8s; }
+  .link:nth-of-type(6) .beam-line::after { animation-delay: 1.6s; }
+  @keyframes travel { to { left: 100%; } }
+  .link-text { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--text-3); text-align: center; }
+
+  .turn { list-style: none; padding: 0; margin-top: 24px; display: grid; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .turn li { display: grid; grid-template-columns: 56px 130px 1fr; gap: 16px; align-items: baseline; padding: 14px 22px; font-size: 15px; }
+  .turn li + li { border-top: 1px solid var(--line); }
+  .turn li.home { background: rgb(157 140 255 / 0.05); }
+  .turn-n { font-size: 12px; color: var(--text-3); }
+  .turn-who { font-weight: 500; color: var(--text); font-size: 14px; }
+  .turn li.home .turn-who { color: #c9bfff; }
+  .turn-what { color: var(--text-2); }
+
+  /* features */
+  .features { display: grid; gap: clamp(80px, 10vw, 128px); }
+  .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 80px); align-items: center; }
+  .feature.flip .feature-copy { order: 2; }
+  .feature-copy { display: grid; gap: 20px; justify-items: start; }
+  .feature-copy .ticks li { font-size: 15.5px; }
+  .stack { display: grid; gap: 14px; }
+
+  .extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .extra { display: grid; gap: 12px; align-content: start; }
+  .extra .icon-tile { margin-bottom: 8px; }
+  .extra .muted { font-size: 15px; }
+
+  .models { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 80px); align-items: center; }
+  .providers { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .providers li { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; background: var(--surface); font-size: 15px; }
+  .providers li:last-child { grid-column: span 2; }
+  .providers strong { font-weight: 500; }
+  .providers span { color: var(--text-3); font-size: 13.5px; text-align: right; }
+
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 48px; }
+  .rule { display: grid; gap: 10px; align-content: start; }
+  .rule :global(svg) { width: 20px; height: 20px; color: var(--accent); }
+  .rule h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin-top: 4px; }
+  .rule .muted { font-size: 14.5px; }
+
+  @media (max-width: 1100px) {
+    .arch { grid-template-columns: 1fr; gap: 0; max-width: 460px; margin-inline: auto; }
+    .link { grid-template-columns: 1px auto; justify-content: start; align-items: center; gap: 16px; height: 72px; padding-left: 32px; }
+    .beam-line { width: 1px; height: 100%; }
+    .beam-line::after { width: 1px; height: 40%; left: 0; top: -40%; background: linear-gradient(180deg, transparent, #2fa4ff, #c044ff, #ff8a3d, transparent); animation-name: travel-y; }
+    @keyframes travel-y { to { top: 100%; } }
+    .link-text { text-align: left; }
+  }
+  @media (max-width: 960px) {
+    .p-hero-grid, .feature, .models { grid-template-columns: minmax(0, 1fr); }
+    .feature.flip .feature-copy { order: 0; }
+    .extras { grid-template-columns: 1fr 1fr; }
+    .rules { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .extras, .rules { grid-template-columns: 1fr; }
+    .turn li { grid-template-columns: 32px 1fr; }
+    .turn-what { grid-column: 2; }
+    .providers { grid-template-columns: 1fr; }
+    .providers li:last-child { grid-column: auto; }
+  }
+</style>

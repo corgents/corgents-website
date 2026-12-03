@@ -1,0 +1,8 @@
+---
+import { Compass, Bot, Workflow, Library, Activity } from '@lucide/astro';
+import type { Service } from '../data/services';
+interface Props { name: Service['icon'] }
+const map = { compass: Compass, bot: Bot, workflow: Workflow, library: Library, activity: Activity };
+const Icon = map[Astro.props.name];
+---
+<Icon />

@@ -1,0 +1,31 @@
+---
+// What Corgents Cloud sees vs what stays on the customer's server.
+// Source: sdk/docs/authentication.md. Keep the two in step.
+import { Cloud, Server, Eye, ShieldCheck } from '@lucide/astro';
+const sees = ['Chat messages', 'Key names, e.g. accessToken', 'Action names, params and results'];
+const stays = ['Tokens and other client-context values', 'Headers and query params sent to your routes', 'Your database and code'];
+---
+<div class="split">
+  <div class="side">
+    <div class="side-head"><span class="icon-tile"><Cloud /></span><div><h3>Corgents Cloud sees</h3><p>Enough to run the agent loop.</p></div></div>
+    <ul>{sees.map((s) => <li><Eye />{s}</li>)}</ul>
+  </div>
+  <div class="side home">
+    <div class="side-head"><span class="icon-tile"><Server /></span><div><h3>Stays on your server</h3><p>Never sent to Corgents Cloud.</p></div></div>
+    <ul>{stays.map((s) => <li><ShieldCheck />{s}</li>)}</ul>
+  </div>
+</div>
+<style>
+  .split { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .side { padding: 32px; }
+  .side + .side { border-left: 1px solid var(--line); }
+  .home { background: radial-gradient(120% 100% at 100% 0%, rgb(61 220 151 / 0.07), transparent 60%); }
+  .side-head { display: flex; gap: 14px; align-items: center; margin-bottom: 24px; }
+  h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .side-head p { font-size: 14px; color: var(--text-3); }
+  ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+  li { display: flex; gap: 12px; align-items: center; font-size: 15px; color: var(--text-2); padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgb(255 255 255 / 0.015); }
+  li :global(svg) { flex-shrink: 0; width: 16px; height: 16px; color: var(--text-3); }
+  .home li :global(svg) { color: var(--green); }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } .side + .side { border-left: 0; border-top: 1px solid var(--line); } }
+</style>

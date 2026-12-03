@@ -1,0 +1,212 @@
+---
+// Hero visual: a support agent handling a refund. The chat (left) and the
+// actions it calls (right) play in sequence. Everything is in the HTML, so
+// without JS or with reduced motion the finished conversation is shown.
+import { Lock, Server, Cloud, Check, BookOpen } from '@lucide/astro';
+
+type Step =
+  | { kind: 'user' | 'agent'; text: string }
+  | { kind: 'call'; name: string; args: string; result: string; where: 'server' | 'cloud'; ms: number };
+
+const steps: Step[] = [
+  { kind: 'user', text: 'My order #4821 arrived damaged. Can I get a refund?' },
+  { kind: 'call', name: 'search_knowledge_base', args: '{ query: "refund damaged item" }', result: 'refunds.md · 30-day window', where: 'cloud', ms: 212 },
+  { kind: 'call', name: 'get_order', args: '{ orderId: "ord_4821" }', result: 'delivered Nov 28 · $129.00', where: 'server', ms: 48 },
+  { kind: 'agent', text: 'Sorry about that. Order #4821 was delivered on Nov 28, so it’s inside the 30-day window. Shall I refund $129.00 to your original card?' },
+  { kind: 'user', text: 'Yes please.' },
+  { kind: 'call', name: 'issue_refund', args: '{ orderId: "ord_4821", amount: 129 }', result: 'refund re_93k2 · pending', where: 'server', ms: 131 },
+  { kind: 'agent', text: 'Done. Refund re_93k2 is on its way and should reach your card in 5–10 business days.' },
+];
+---
+<div class="console" id="agent-console" aria-label="Example: a support agent issuing a refund by calling the app's own actions">
+  <div class="console-head">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="console-title">acme-shop · support agent</span>
+    <span class="chip"><span class="dot"></span>live</span>
+  </div>
+
+  <div class="console-body">
+    <div class="chat" role="log">
+      <div class="chat-scroll">
+        {steps.map((s, i) => s.kind !== 'call' && (
+          <div class={`msg ${s.kind} step`} data-i={i}>
+            {s.kind === 'agent' && <span class="msg-who">Agent</span>}
+            <p>{s.text}</p>
+          </div>
+        ))}
+        <div class="msg agent typing" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+      <div class="chat-input" aria-hidden="true">
+        <span>Ask anything…</span>
+        <i>↑</i>
+      </div>
+    </div>
+
+    <aside class="trace">
+      <div class="trace-head">
+        <span>Actions</span>
+        <span class="faint mono">3 calls</span>
+      </div>
+      <ol class="trace-list">
+        {steps.map((s, i) => s.kind === 'call' && (
+          <li class="call step" data-i={i} data-where={s.where}>
+            <div class="call-top">
+              <span class="call-icon">{s.where === 'server' ? <Server /> : <BookOpen />}</span>
+              <code class="call-name">{s.name}</code>
+              <span class="call-ms mono">{s.ms}ms</span>
+              <span class="call-state"><Check /></span>
+            </div>
+            <div class="call-args mono">{s.args}</div>
+            <div class="call-result mono">→ {s.result}</div>
+            <div class="call-where">
+              {s.where === 'server'
+                ? <><Server /> ran on your server, as the signed-in user</>
+                : <><Cloud /> knowledge search in Corgents Cloud</>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="trace-foot">
+        <Lock />
+        <span>User’s token stayed on your server. Cloud saw the key name only: <code>accessToken</code></span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<style>
+  .console {
+    position: relative; border-radius: var(--r-xl); background: rgb(13 14 20 / 0.85);
+    border: 1px solid var(--line-2); overflow: hidden; text-align: left;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 40px 120px -30px rgb(90 70 255 / 0.35), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(12px);
+  }
+  .console::before { /* top highlight */
+    content: ''; position: absolute; inset: 0 0 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.25), transparent);
+  }
+  .console-head { display: flex; align-items: center; gap: 12px; height: 46px; padding-inline: 16px; border-bottom: 1px solid var(--line); }
+  .lights { display: flex; gap: 7px; }
+  .lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--surface-3); border: 1px solid var(--line-2); }
+  .console-title { flex: 1; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-3); }
+
+  .console-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); height: 548px; }
+
+  /* chat */
+  .chat { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
+  .chat-scroll { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 20px; overflow: hidden; min-height: 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px); mask-image: linear-gradient(to bottom, transparent, #000 56px); }
+  .msg { max-width: 86%; font-size: 14px; line-height: 1.55; }
+  .msg p { padding: 10px 14px; border-radius: 14px; }
+  .msg.user { align-self: flex-end; }
+  .msg.user p { background: var(--text); color: #0b0c12; border-bottom-right-radius: 4px; }
+  .msg.agent p { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg-who { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); margin: 0 0 5px 2px; }
+  .typing { display: none; align-self: flex-start; gap: 4px; padding: 13px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25 } 40% { opacity: 1 } }
+  .chat-input { display: flex; align-items: center; margin: 0 16px 16px; height: 42px; padding: 0 6px 0 14px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13.5px; color: var(--text-3); }
+  .chat-input span { flex: 1; }
+  .chat-input i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); }
+
+  /* trace */
+  .trace { display: flex; flex-direction: column; min-height: 0; background: rgb(255 255 255 / 0.012); }
+  .trace-head { display: flex; justify-content: space-between; padding: 16px 18px 10px; font-size: 12px; font-weight: 500; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.08em; }
+  .trace-head .mono { text-transform: none; letter-spacing: 0; }
+  .trace-list { list-style: none; padding: 0 14px; display: grid; gap: 10px; align-content: start; flex: 1; overflow: hidden; }
+  .call { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: var(--surface); transition: border-color 0.4s; }
+  .call[data-where='server'] { border-color: rgb(157 140 255 / 0.28); }
+  .call-top { display: flex; align-items: center; gap: 8px; }
+  .call-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); }
+  .call[data-where='server'] .call-icon { color: var(--accent); background: rgb(157 140 255 / 0.12); }
+  .call-icon :global(svg) { width: 13px; height: 13px; }
+  .call-name { flex: 1; background: none !important; border: 0 !important; padding: 0 !important; font-size: 12.5px !important; color: var(--text) !important; }
+  .call-ms { font-size: 11px; color: var(--text-3); }
+  .call-state { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: rgb(61 220 151 / 0.15); color: var(--green); }
+  .call-state :global(svg) { width: 10px; height: 10px; stroke-width: 3; }
+  .call-args { margin-top: 7px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .call-result { margin-top: 2px; font-size: 11.5px; color: #cfd2de; }
+  .call-where { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--text-3); }
+  .call-where :global(svg) { width: 12px; height: 12px; }
+  .call[data-where='server'] .call-where { color: #b9adff; }
+  .trace-foot { display: flex; gap: 10px; align-items: flex-start; margin: 10px 14px 14px; padding: 11px 12px; border-radius: 12px; background: rgb(61 220 151 / 0.06); border: 1px solid rgb(61 220 151 / 0.18); font-size: 12px; line-height: 1.5; color: #a9e9cc; }
+  .trace-foot :global(svg) { flex-shrink: 0; width: 14px; height: 14px; margin-top: 2px; color: var(--green); }
+  .trace-foot code { font-size: 11px !important; }
+
+  /* playback */
+  .console.play .step:not(.on) { display: none; }
+  .console.play .step.on { animation: pop 0.45s var(--ease) both; }
+  .console.play .call.running .call-state { background: transparent; }
+  .console.play .call.running .call-state :global(svg) { display: none; }
+  .console.play .call.running .call-state::before { content: ''; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--text-3); border-top-color: var(--accent); animation: spin 0.7s linear infinite; }
+  .console.play .call.running .call-result, .console.play .call.running .call-ms { opacity: 0; }
+  .console.play .typing.on { display: flex; }
+  .console.play .trace-foot { opacity: 0; transition: opacity 0.6s; }
+  .console.play .trace-foot.on { opacity: 1; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 820px) {
+    .console-body { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .chat { border-right: 0; border-bottom: 1px solid var(--line); height: 360px; }
+    .trace-list { overflow: visible; }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('agent-console');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduce) {
+    const steps = [...root.querySelectorAll<HTMLElement>('.step')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+    const typing = root.querySelector<HTMLElement>('.typing')!;
+    const foot = root.querySelector<HTMLElement>('.trace-foot')!;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    let visible = false;
+    let running = false;
+
+    const play = async () => {
+      if (running) return;
+      running = true;
+      while (visible) {
+        root.classList.add('play');
+        steps.forEach((s) => s.classList.remove('on', 'running'));
+        foot.classList.remove('on');
+        await wait(700);
+        for (const s of steps) {
+          if (!visible) {
+            // Paused off-screen: show the finished conversation, never a half-played one.
+            typing.classList.remove('on');
+            steps.forEach((x) => { x.classList.remove('running'); x.classList.add('on'); });
+            break;
+          }
+          if (s.classList.contains('agent')) {
+            typing.classList.add('on');
+            await wait(1100);
+            typing.classList.remove('on');
+            s.classList.add('on');
+            await wait(1500);
+          } else if (s.classList.contains('call')) {
+            s.classList.add('on', 'running');
+            await wait(900);
+            s.classList.remove('running');
+            await wait(350);
+          } else {
+            s.classList.add('on');
+            await wait(1000);
+          }
+        }
+        foot.classList.add('on');
+        await wait(6000);
+      }
+      running = false;
+    };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) play();
+    }, { threshold: 0.25 }).observe(root);
+  }
+</script>

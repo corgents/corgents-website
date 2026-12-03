@@ -1,0 +1,404 @@
+---
+import Base from '../layouts/Base.astro';
+import AgentConsole from '../components/AgentConsole.astro';
+import Marquee from '../components/Marquee.astro';
+import CodeBox from '../components/CodeBox.astro';
+import TrustSplit from '../components/TrustSplit.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import { services } from '../data/services';
+import { ArrowRight, Check, X, Minus, MessageSquareOff, KeyRound, FlaskConical, Phone } from '@lucide/astro';
+
+const [sprint, build, automation, knowledge, run] = services;
+
+const stack = ['Node.js', 'Express', 'Fastify', 'NestJS', 'OpenAPI', 'OpenAI', 'Anthropic', 'Gemini', 'Mistral', 'Groq', 'DeepSeek', 'OpenRouter', 'Ollama', 'LM Studio', 'MCP'];
+
+const problems = [
+  { icon: MessageSquareOff, title: 'Chatbots answer. They don’t act.', body: 'Most “AI assistants” paraphrase your help centre and stop. The work your customers came to do still needs a human.', fix: 'Our agents call your own backend code, so they can cancel, refund, update and book.' },
+  { icon: KeyRound, title: 'Vendors want your users’ keys.', body: 'Off-the-shelf tools act on behalf of users by holding their tokens on someone else’s servers. Security review says no.', fix: 'With Corgents, user credentials never leave your infrastructure. Not even to us.' },
+  { icon: FlaskConical, title: 'Demos never reach production.', body: 'A prototype in a notebook is a week of work. Auth, permissions, evaluation and monitoring are the other three months.', fix: 'We ship on a platform built for production, with every action logged from day one.' },
+];
+
+const tabs = [
+  { id: 'action', label: 'Action', title: 'corgents/actions/orders.js', code: `
+corgents.action('issue_refund', {
+  description: "Refund one of the user's orders. Confirm with the user first.",
+  params: {
+    orderId: { type: 'string', required: true },
+    amount:  { type: 'number', required: true },
+  },
+  handler: async ({ orderId, amount }, context) => {
+    const user = await verifyToken(context.client.accessToken);
+    return Refunds.create(user.id, orderId, amount); // your code, your rules
+  },
+});` },
+  { id: 'attach', label: 'Attach', title: 'server.js', code: `
+const express = require('express');
+const corgents = require('./corgents');
+
+const app = express();
+// ...your existing routes...
+
+corgents.attach(app); // mounts /corgents/*
+app.listen(3000);     // connects to Corgents Cloud` },
+  { id: 'widget', label: 'Widget', title: 'index.html', lang: 'html', code: `
+<!-- served by your own server: your API key never reaches the browser -->
+<script src="/corgents/widget.js"></script>
+
+<script>
+  // after sign-in, let actions run as this user
+  CorgentsWidget.setClientContext({ accessToken: token });
+</script>` },
+];
+
+type Mark = 'yes' | 'no' | 'part';
+const compare: { row: string; agency: [Mark, string]; tool: [Mark, string]; us: [Mark, string] }[] = [
+  { row: 'Takes real actions in your product', agency: ['part', 'Custom-built every time'], tool: ['no', 'Mostly answers questions'], us: ['yes', 'Your backend code, as tools'] },
+  { row: 'Where user credentials live', agency: ['part', 'Depends on the build'], tool: ['no', 'On the vendor’s servers'], us: ['yes', 'Never leave your servers'] },
+  { row: 'Choice of model', agency: ['part', 'Whatever they know'], tool: ['no', 'Chosen by the vendor'], us: ['yes', 'Any provider, your own keys'] },
+  { row: 'Who owns the code', agency: ['part', 'Read the contract'], tool: ['no', 'Config in their UI'], us: ['yes', 'You. It lives in your repo'] },
+  { row: 'Production infrastructure', agency: ['no', 'Built from scratch, billed to you'], tool: ['yes', 'Included, but closed'], us: ['yes', 'Our platform, already built'] },
+  { row: 'After launch', agency: ['no', 'Handover, then gone'], tool: ['part', 'Self-serve support'], us: ['yes', 'Execution logs and monthly tuning'] },
+];
+
+const faqs = [
+  { q: 'Do we have to use the Corgents platform?', a: 'Most of our builds run on it, because it is faster and keeps your users’ credentials on your servers. If it isn’t the right fit for your stack, the Opportunity Sprint will say so, and the build plan will reflect that.' },
+  { q: 'Who owns what we build?', a: 'You do. Actions and knowledge live as code in your repository, reviewed and versioned like the rest of your product. The platform is a dependency, not a hostage situation.' },
+  { q: 'Which models do you work with?', a: 'OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Together, OpenRouter, local models through Ollama or LM Studio, and any OpenAI-compatible endpoint. You use your own API keys and are billed by the provider directly.' },
+  { q: 'What happens to our data?', a: 'User tokens and other credentials stay on your server. Corgents Cloud sees chat messages, action names and their results, and only the <em>names</em> of credential keys. Model data handling is governed by your agreement with the LLM provider you choose. Details are in <a href="/product#security">Security</a>.' },
+  { q: 'What stacks do you support?', a: 'The platform runtime is Node.js with Express today, and it can generate actions from Express, Fastify, NestJS and OpenAPI specs. For other backends we integrate over your existing APIs; tell us what you run on the call.' },
+  { q: 'How do engagements start?', a: 'With a free 30-minute call. If there’s a fit, you get a scoped, fixed-price proposal within 48 hours. Most teams start with the two-week Opportunity Sprint.' },
+];
+const markIcon = { yes: Check, no: X, part: Minus };
+---
+<Base title="Corgents" description="We design, build and run AI agents that take real actions inside your software, on our own platform, with your users' credentials never leaving your servers.">
+
+  <!-- ═════ HERO ═════ -->
+  <section class="hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="glow-top" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <a href="/product" class="hero-pill reveal">
+        <span class="pill-tag">New</span>
+        <span>Our agent platform is in early access</span>
+        <ArrowRight />
+      </a>
+      <h1 class="display reveal" style="--d:.05s">Give your business<br />a <span class="serif grad">brain</span>.</h1>
+      <p class="lede reveal" style="--d:.1s">
+        We design, build and run AI agents that do real work inside your software. They act as your users, on your code, and their credentials never leave your servers.
+      </p>
+      <div class="hero-ctas reveal" style="--d:.15s">
+        <a href="/contact" class="btn btn-primary btn-lg">Book a strategy call <ArrowRight class="arrow" /></a>
+        <a href="/services" class="btn btn-ghost btn-lg">See what we build</a>
+      </div>
+      <ul class="hero-proof reveal" style="--d:.2s">
+        <li><Check /> Built on our own platform</li>
+        <li><Check /> Any LLM, your keys</li>
+        <li><Check /> Your code, your repo</li>
+      </ul>
+      <div class="hero-console reveal" style="--d:.28s">
+        <AgentConsole />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight stack-strip">
+    <div class="wrap"><Marquee label="Works with the stack and models you already use" items={stack} /></div>
+  </section>
+
+  <!-- ═════ PROBLEM ═════ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div class="reveal">
+          <span class="eyebrow">Why most AI projects stall</span>
+          <h2 class="h2" style="margin-top:18px">The demo was easy.<br /><span class="muted">Production is the job.</span></h2>
+        </div>
+        <p class="lede reveal" style="--d:.1s">We’ve built the hard parts once, as a platform, so your project starts where most end: an agent that is allowed to act, safe to deploy and measurable from day one.</p>
+      </div>
+      <div class="problems">
+        {problems.map((p, i) => (
+          <article class="problem reveal" style={`--d:${i * 0.08}s`}>
+            <span class="icon-tile"><p.icon /></span>
+            <h3 class="h3">{p.title}</h3>
+            <p class="muted">{p.body}</p>
+            <p class="fix"><Check />{p.fix}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ SERVICES ═════ -->
+  <section class="section bg-1" id="services">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div class="reveal">
+          <span class="eyebrow">Services</span>
+          <h2 class="h2" style="margin-top:18px">Agents built around <span class="serif">how your business</span> actually runs.</h2>
+        </div>
+        <div class="reveal" style="--d:.1s">
+          <p class="lede">Fixed-scope engagements with a clear outcome, run by the engineers who built the platform. No decks without code.</p>
+          <a href="/services" class="link-arrow" style="margin-top:18px">All services and deliverables <ArrowRight /></a>
+        </div>
+      </div>
+
+      <div class="bento">
+        <a href={`/services#${build.id}`} class="card spotlight beam svc svc-feature reveal">
+          <div class="svc-top"><span class="icon-tile"><ServiceIcon name={build.icon} /></span><span class="chip">{build.duration}</span></div>
+          <h3 class="svc-name">{build.name}</h3>
+          <p class="muted">{build.summary}</p>
+          <ul class="ticks">{build.deliverables.slice(0, 3).map((d) => <li><Check />{d}</li>)}</ul>
+          <span class="link-arrow">See the full scope <ArrowRight /></span>
+        </a>
+        {[sprint, automation].map((s, i) => (
+          <a href={`/services#${s.id}`} class="card spotlight svc reveal" style={`--d:${(i + 1) * 0.08}s`}>
+            <div class="svc-top"><span class="icon-tile"><ServiceIcon name={s.icon} /></span><span class="chip">{s.duration}</span></div>
+            <h3 class="svc-name">{s.name}</h3>
+            <p class="muted">{s.summary}</p>
+            <span class="link-arrow">Learn more <ArrowRight /></span>
+          </a>
+        ))}
+        {[knowledge, run].map((s, i) => (
+          <a href={`/services#${s.id}`} class="card spotlight svc svc-wide reveal" style={`--d:${i * 0.08}s`}>
+            <span class="icon-tile"><ServiceIcon name={s.icon} /></span>
+            <div>
+              <div class="svc-row"><h3 class="svc-name">{s.name}</h3><span class="chip">{s.duration}</span></div>
+              <p class="muted">{s.summary}</p>
+            </div>
+            <ArrowRight class="svc-go" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ PATH ═════ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="eyebrow">How we work</span>
+        <h2 class="h2">From first call to production,<br />in weeks, not quarters.</h2>
+      </div>
+      <ol class="path">
+        <li class="reveal">
+          <span class="path-num"><Phone /></span>
+          <span class="path-when mono">Day 0 · free</span>
+          <h3 class="h3">Strategy call</h3>
+          <p class="muted">30 minutes with an engineer. We map what your team does by hand and where an agent fits.</p>
+        </li>
+        <li class="reveal" style="--d:.08s">
+          <span class="path-num mono">01</span>
+          <span class="path-when mono">Weeks 1–2</span>
+          <h3 class="h3">Sprint</h3>
+          <p class="muted">Audit, ranked opportunities and a working prototype on your data. You decide with evidence.</p>
+        </li>
+        <li class="reveal" style="--d:.16s">
+          <span class="path-num mono">02</span>
+          <span class="path-when mono">Weeks 3–10</span>
+          <h3 class="h3">Build</h3>
+          <p class="muted">Actions in your repo, auth wired, knowledge loaded, evaluated and red-teamed, then shipped.</p>
+        </li>
+        <li class="reveal" style="--d:.24s">
+          <span class="path-num mono">03</span>
+          <span class="path-when mono">Ongoing</span>
+          <h3 class="h3">Run</h3>
+          <p class="muted">We review the execution log monthly, add actions and tune models and cost as you grow.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════ PLATFORM ═════ -->
+  <section class="section bg-1" id="platform">
+    <div class="wrap platform">
+      <div class="platform-copy">
+        <span class="eyebrow reveal">The product behind the service</span>
+        <h2 class="h2 reveal" style="margin-top:18px">Every engagement ships on <span class="serif">Corgents</span>, our own agent platform.</h2>
+        <p class="lede reveal" style="--d:.05s">It’s why we’re faster and why security teams sign off. Your developers can also use it directly.</p>
+        <ul class="ticks reveal" style="--d:.1s">
+          <li><Check /><span><strong>Actions are your code.</strong> Write them in a few lines, or generate them from the routes you already have.</span></li>
+          <li><Check /><span><strong>Runs as the signed-in user.</strong> Tokens stay in your server’s memory; the cloud sees key names only.</span></li>
+          <li><Check /><span><strong>Bring any model.</strong> Switch providers in the dashboard without touching code.</span></li>
+          <li><Check /><span><strong>Every call logged.</strong> Inputs, results and timing for each action the agent runs.</span></li>
+        </ul>
+        <div class="platform-ctas reveal" style="--d:.15s">
+          <a href="/product" class="btn btn-primary">Explore the product <ArrowRight class="arrow" /></a>
+          <a href="/docs/quickstart" class="btn btn-ghost">Quickstart</a>
+        </div>
+      </div>
+      <div class="platform-code reveal" style="--d:.1s" data-tabs>
+        <div class="tablist" role="tablist" aria-label="Code examples">
+          {tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>)}
+        </div>
+        {tabs.map((t, i) => (
+          <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+            <CodeBox code={t.code} title={t.title} lang={t.lang ?? 'js'} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ SECURITY ═════ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head split">
+        <div class="reveal">
+          <span class="eyebrow">Security by architecture</span>
+          <h2 class="h2" style="margin-top:18px">Your users’ credentials never leave your server.</h2>
+        </div>
+        <p class="lede reveal" style="--d:.1s">The agent runs in our cloud; the actions run on yours. When the agent needs to act as a user, it asks your server to do it, and your server looks up the token itself.</p>
+      </div>
+      <div class="reveal"><TrustSplit /></div>
+    </div>
+  </section>
+
+  <!-- ═════ COMPARE ═════ -->
+  <section class="section bg-1">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="eyebrow">Why Corgents</span>
+        <h2 class="h2">The craft of an agency.<br />The leverage of a product.</h2>
+      </div>
+      <div class="compare reveal">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Capability</span></th><th scope="col" class="us-col"><span>Corgents</span></th><th scope="col">Typical AI agency</th><th scope="col">Chatbot builders</th></tr>
+          </thead>
+          <tbody>
+            {compare.map((r) => (
+              <tr>
+                <th scope="row">{r.row}</th>
+                {[r.us, r.agency, r.tool].map(([m, t], i) => {
+                  const Icon = markIcon[m];
+                  return <td class:list={[`m-${m}`, { 'us-col': i === 0 }]}><Icon /><span>{t}</span></td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ FAQ ═════ -->
+  <section class="section">
+    <div class="wrap faq-wrap">
+      <div class="reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="h2" style="margin-top:18px">Questions buyers ask us.</h2>
+        <p class="muted" style="margin-top:16px">Something else? <a href="/contact" class="link-arrow">Ask us directly <ArrowRight /></a></p>
+      </div>
+      <div class="reveal" style="--d:.1s"><FAQ items={faqs} /></div>
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  /* hero */
+  .hero { position: relative; isolation: isolate; padding: calc(var(--nav-h) + clamp(56px, 9vw, 104px)) 0 clamp(56px, 7vw, 88px); overflow: hidden; }
+  .hero-inner { display: grid; justify-items: center; text-align: center; gap: 26px; }
+  .hero-pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px 0 4px; border: 1px solid var(--line-2); border-radius: 999px; background: rgb(255 255 255 / 0.03); font-size: 13.5px; color: var(--text-2); transition: border-color 0.2s, color 0.2s; }
+  .hero-pill:hover { border-color: var(--line-3); color: var(--text); }
+  .hero-pill :global(svg) { width: 14px; height: 14px; }
+  .pill-tag { height: 26px; display: inline-grid; place-items: center; padding: 0 10px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 600; }
+  .hero .display .serif { padding-right: 0.02em; margin-right: -0.04em; }
+  .hero .lede { margin-inline: auto; max-width: 640px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .hero-proof { list-style: none; padding: 0; display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; font-size: 13.5px; color: var(--text-3); }
+  .hero-proof li { display: inline-flex; gap: 7px; align-items: center; }
+  .hero-proof :global(svg) { width: 14px; height: 14px; color: var(--green); }
+  .hero-console { width: 100%; max-width: 1040px; margin-top: clamp(32px, 5vw, 56px); }
+
+  .stack-strip { border-top: 1px solid var(--line); }
+
+  /* problems */
+  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .problem { display: grid; gap: 14px; align-content: start; padding: 28px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+  .problem .icon-tile { margin-bottom: 6px; }
+  .problem .muted { font-size: 15px; }
+  .fix { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 8px; padding-top: 16px; border-top: 1px dashed var(--line-2); font-size: 15px; color: var(--text); }
+  .fix :global(svg) { width: 16px; height: 16px; margin-top: 3px; color: var(--green); }
+
+  /* services bento */
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .svc { display: flex; flex-direction: column; gap: 14px; transition: transform 0.3s var(--ease), border-color 0.3s; }
+  .svc:hover { border-color: var(--line-2); }
+  .svc .muted { font-size: 15px; }
+  .svc .link-arrow { margin-top: auto; padding-top: 8px; font-size: 14px; }
+  .svc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .svc-name { font-size: 21px; font-weight: 600; letter-spacing: -0.025em; }
+  .svc-feature { grid-row: span 2; background: radial-gradient(120% 80% at 0% 0%, rgb(90 70 255 / 0.12), transparent 60%), var(--surface); }
+  .svc-feature .svc-name { font-size: 28px; }
+  .svc-feature .ticks { margin-top: 8px; }
+  .svc-wide { grid-column: span 3; flex-direction: row; align-items: center; gap: 22px; padding: 24px 28px; }
+  .svc-wide > div { flex: 1; }
+  .svc-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .svc-row .svc-name { font-size: 19px; }
+  .svc-go { width: 20px; height: 20px; color: var(--text-3); transition: transform 0.3s var(--ease), color 0.2s; }
+  .svc-wide:hover .svc-go { transform: translateX(4px); color: var(--text); }
+  .bento .svc-wide:nth-last-child(2) { grid-column: 2 / span 2; }
+  .bento .svc-wide:last-child { grid-column: 1 / span 3; }
+
+  /* path */
+  .path { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; }
+  .path::before { content: ''; position: absolute; top: 22px; left: 22px; right: 22px; height: 1px; background: linear-gradient(90deg, var(--line-3), var(--accent), var(--line-3)); opacity: 0.5; }
+  .path li { position: relative; display: grid; gap: 10px; align-content: start; padding-right: 12px; }
+  .path-num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line-3); font-size: 13px; color: var(--text); margin-bottom: 10px; }
+  .path-num :global(svg) { width: 17px; height: 17px; }
+  .path li:first-child .path-num { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .path-when { font-size: 12px; color: var(--accent); }
+  .path .muted { font-size: 15px; }
+
+  /* platform */
+  .platform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 80px); align-items: center; }
+  .platform-copy { display: grid; gap: 22px; }
+  .platform-copy .ticks li { font-size: 15.5px; }
+  .platform-copy strong { color: var(--text); font-weight: 500; }
+  .platform-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+  .tablist { display: inline-flex; gap: 2px; padding: 4px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .tablist button { height: 32px; padding: 0 16px; border-radius: 999px; font-size: 14px; color: var(--text-3); transition: color 0.2s, background 0.2s; }
+  .tablist button:hover { color: var(--text); }
+  .tablist button[aria-selected='true'] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+  .platform-code :global(.codebox) { box-shadow: 0 30px 80px -30px rgb(90 70 255 / 0.3); }
+  .platform-code :global(pre) { min-height: 300px; }
+
+  /* compare */
+  .compare { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { padding: 18px 22px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14.5px; vertical-align: middle; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { font-size: 13px; font-weight: 500; color: var(--text-3); }
+  tbody th { font-weight: 500; color: var(--text); width: 26%; }
+  td { color: var(--text-2); }
+  td :global(svg) { display: inline-block; width: 15px; height: 15px; margin-right: 10px; vertical-align: -2px; }
+  .m-yes :global(svg) { color: var(--green); }
+  .m-no :global(svg) { color: var(--red); opacity: 0.8; }
+  .m-part :global(svg) { color: var(--amber); }
+  .us-col { background: rgb(157 140 255 / 0.06); color: var(--text); }
+  thead .us-col span { color: var(--text); font-weight: 600; }
+
+  /* faq */
+  .faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+
+  @media (max-width: 980px) {
+    .problems { grid-template-columns: 1fr; }
+    .bento { grid-template-columns: 1fr 1fr; }
+    .svc-feature { grid-row: auto; grid-column: span 2; }
+    .bento .svc-wide:nth-last-child(2), .bento .svc-wide:last-child { grid-column: span 2; }
+    .path { grid-template-columns: 1fr 1fr; row-gap: 40px; }
+    .path::before { display: none; }
+    .platform, .faq-wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .bento { grid-template-columns: 1fr; }
+    .svc-feature, .bento .svc-wide:nth-last-child(2), .bento .svc-wide:last-child { grid-column: auto; }
+    .svc-wide { flex-direction: column; align-items: flex-start; }
+    .svc-go { display: none; }
+    .path { grid-template-columns: 1fr; }
+  }
+</style>
