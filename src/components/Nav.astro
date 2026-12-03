@@ -1,0 +1,56 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Logo from './Logo.astro';
+import { nav, site } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo" aria-label="Corgents home"><Logo /></a>
+    <nav class="nav-links" aria-label="Main">
+      {nav.map((l) => <a href={l.href} class:list={[{ active: isActive(l.href) }]} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <div class="nav-cta">
+      <a href={site.appUrl} class="nav-signin">Sign in</a>
+      <a href="/contact" class="btn btn-primary btn-sm">Book a call <ArrowRight class="arrow" /></a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-sheet" id="nav-sheet">
+    {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    <a href={site.appUrl}>Sign in</a>
+    <a href="/contact" class="btn btn-primary">Book a call</a>
+  </div>
+</header>
+
+<style>
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s; border-bottom: 1px solid transparent; }
+  .nav.scrolled, .nav.open { background: rgb(7 8 11 / 0.82); backdrop-filter: saturate(1.4) blur(16px); border-color: var(--line); }
+  .nav-inner { height: var(--nav-h); max-width: var(--wrap); margin-inline: auto; padding-inline: 24px; display: flex; align-items: center; gap: 40px; }
+  .nav-links { display: flex; gap: 4px; flex: 1; }
+  .nav-links a { padding: 6px 12px; border-radius: 8px; font-size: 14.5px; color: var(--text-2); transition: color 0.2s, background 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--text); background: rgb(255 255 255 / 0.05); }
+  .nav-cta { display: flex; align-items: center; gap: 18px; }
+  .nav-signin { font-size: 14.5px; color: var(--text-2); transition: color 0.2s; }
+  .nav-signin:hover { color: var(--text); }
+  .nav-toggle { display: none; width: 40px; height: 40px; margin-left: auto; position: relative; }
+  .nav-toggle span { position: absolute; left: 11px; right: 11px; height: 1.5px; background: var(--text); border-radius: 2px; transition: transform 0.3s var(--ease); }
+  .nav-toggle span:first-child { top: 16px; }
+  .nav-toggle span:last-child { top: 23px; }
+  .nav.open .nav-toggle span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .nav.open .nav-toggle span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  .nav-sheet { display: none; }
+
+  @media (max-width: 860px) {
+    .nav-links, .nav-cta { display: none; }
+    .nav-toggle { display: block; }
+    .nav-sheet { display: grid; gap: 4px; padding: 0 24px; max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease), padding 0.4s var(--ease); }
+    .nav.open .nav-sheet { max-height: 420px; padding: 8px 24px 24px; }
+    .nav-sheet a:not(.btn) { padding: 12px 0; font-size: 17px; border-bottom: 1px solid var(--line); color: var(--text-2); }
+    .nav-sheet .btn { margin-top: 16px; }
+  }
+</style>

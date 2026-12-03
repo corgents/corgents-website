@@ -1,0 +1,68 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+const cols = [
+  { title: 'Services', links: [
+    { label: 'AI Opportunity Sprint', href: '/services#sprint' },
+    { label: 'Product Agent Build', href: '/services#agent-build' },
+    { label: 'Workflow Automation', href: '/services#automation' },
+    { label: 'Knowledge Systems', href: '/services#knowledge' },
+    { label: 'Run & Improve', href: '/services#run' },
+  ] },
+  { title: 'Product', links: [
+    { label: 'Overview', href: '/product' },
+    { label: 'How it works', href: '/product#how-it-works' },
+    { label: 'Security', href: '/product#security' },
+    { label: 'Dashboard', href: site.appUrl },
+  ] },
+  { title: 'Developers', links: [
+    { label: 'Documentation', href: '/docs' },
+    { label: 'Quickstart', href: '/docs/quickstart' },
+    { label: 'CLI', href: '/docs/cli' },
+    { label: 'GitHub', href: site.githubUrl },
+  ] },
+  { title: 'Company', links: [
+    { label: 'Contact', href: '/contact' },
+    { label: site.email, href: `mailto:${site.email}` },
+  ] },
+];
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <Logo />
+        <p>AI agents that take real actions inside your software. Designed, built and run by the team behind the Corgents platform.</p>
+      </div>
+      <div class="footer-cols">
+        {cols.map((c) => (
+          <div>
+            <h3>{c.title}</h3>
+            <ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} Corgents</span>
+      <span class="tagline">{site.tagline}</span>
+    </div>
+  </div>
+</footer>
+<style>
+  .footer { border-top: 1px solid var(--line); padding: 72px 0 32px; background: var(--bg); }
+  .footer-top { display: grid; grid-template-columns: 1.1fr 2fr; gap: 64px; }
+  .footer-brand p { margin-top: 16px; color: var(--text-3); font-size: 14px; max-width: 300px; }
+  .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  h3 { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+  ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+  li a { font-size: 14px; color: var(--text-3); transition: color 0.2s; }
+  li a:hover { color: var(--text); }
+  .footer-bottom { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--text-3); }
+  .tagline { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  @media (max-width: 900px) {
+    .footer-top { grid-template-columns: 1fr; gap: 48px; }
+    .footer-cols { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
