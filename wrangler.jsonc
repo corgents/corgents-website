@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Static site: Cloudflare serves dist/ as is, so no Astro adapter is needed.
+  "name": "corgents-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
